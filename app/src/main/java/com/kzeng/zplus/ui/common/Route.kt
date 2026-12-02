@@ -1,0 +1,20 @@
+package com.kzeng.zplus.ui.common
+
+object Route {
+    const val HISTORY = "history"
+    const val CHANNEL_LIBRARY = "channel_library"
+    const val PLAYER = "player"
+    const val CHANNEL_EDIT = "channel_edit"
+    const val SETTINGS = "settings"
+    const val CHANNEL_LIBRARY_SETTINGS = "channel_library_settings"
+    const val PLAYER_SETTINGS = "player_settings"
+    const val VIDEO_SETTINGS = "video_settings"
+    const val APPEARANCE = "appearance"
+    const val DARK_THEME = "dark_theme"
+    const val LANGUAGE = "language"
+    const val DATA_MANAGEMENT = "data_management"
+    const val LOGCAT = "logcat"
+    const val NETWORK = "network"
+    const val ABOUT = "about"
+    const val UPDATE = "update"
+}

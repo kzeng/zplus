@@ -1,0 +1,29 @@
+package com.kzeng.zplus.ui.component
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import com.kzeng.zplus.R
+import com.kzeng.zplus.ui.common.HapticFeedback.slightHapticFeedback
+
+@Composable
+fun BackButton(onClick: () -> Unit) {
+    val view = LocalView.current
+    IconButton(
+        modifier = Modifier,
+        onClick = {
+            onClick()
+            view.slightHapticFeedback()
+        },
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = stringResource(R.string.back),
+        )
+    }
+}

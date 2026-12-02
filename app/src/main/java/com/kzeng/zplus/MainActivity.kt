@@ -1,0 +1,343 @@
+package com.kzeng.zplus
+
+import android.content.Context
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.rememberNavController
+import com.kzeng.zplus.ui.common.Route
+import com.kzeng.zplus.ui.common.animatedComposable
+import com.kzeng.zplus.ui.page.*
+import com.kzeng.zplus.ui.page.settings.*
+import com.kzeng.zplus.ui.page.settings.about.*
+import com.kzeng.zplus.ui.page.settings.appearance.*
+import com.kzeng.zplus.ui.page.settings.data.*
+import com.kzeng.zplus.ui.page.settings.network.*
+import com.kzeng.zplus.ui.page.settings.player.*
+import com.kzeng.zplus.ui.page.settings.video.*
+import com.kzeng.zplus.ui.theme.SettingsProvider
+import com.kzeng.zplus.util.LanguageContextWrapper
+import com.kzeng.zplus.util.manager.SettingsManager
+import com.kzeng.zplus.util.UpdateUtil
+import com.kzeng.zplus.util.common.Result
+import com.kzeng.zplus.util.parser.M3U8Channel
+import com.kzeng.zplus.viewmodel.MainViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            val locale = SettingsManager.getLocaleFromPreference(this)
+            com.kzeng.zplus.util.setLanguage(locale)
+        }
+
+        enableEdgeToEdge()
+        setContent {
+            val context = LocalContext.current
+
+            LaunchedEffect(Unit) { SettingsManager.initializeThemeSettings(context) }
+
+            val pendingNav = remember { SettingsManager.getPendingNavigation(context) }
+
+            LaunchedEffect(Unit) {
+                if (pendingNav.isNotEmpty()) {
+                    SettingsManager.clearPendingNavigation(context)
+                }
+            }
+
+            SettingsProvider { MainScreen(initialNavigation = pendingNav) }
+        }
+    }
+
+    override fun attachBaseContext(newBase: Context?) {
+        val wrappedContext =
+                if (newBase != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    val locale = SettingsManager.getLocaleFromPreference(newBase)
+                    LanguageContextWrapper.wrap(newBase, locale)
+                } else {
+                    newBase
+                }
+        super.attachBaseContext(wrappedContext)
+    }
+}
+
+@Composable
+fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewModel()) {
+    val playbackState by viewModel.playbackState.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var showUpdateDialog by remember { mutableStateOf(false) }
+    var latestRelease by remember { mutableStateOf(UpdateUtil.LatestRelease()) }
+
+    val navController = rememberNavController()
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val notificationPermission = android.Manifest.permission.POST_NOTIFICATIONS
+        val permissionLauncher =
+                androidx.activity.compose.rememberLauncherForActivityResult(
+                        androidx.activity.result.contract.ActivityResultContracts
+                                .RequestPermission()
+                ) {}
+
+        LaunchedEffect(Unit) {
+            val mmkv = com.tencent.mmkv.MMKV.defaultMMKV()
+            val hasRequested = mmkv.decodeBool("notification_permission_requested", false)
+            if (!hasRequested) {
+                permissionLauncher.launch(notificationPermission)
+                mmkv.encode("notification_permission_requested", true)
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (SettingsManager.getAutoUpdate(context)) {
+            scope.launch(Dispatchers.IO) {
+                runCatching<Unit> {
+                    UpdateUtil.checkForUpdate(context)?.let {
+                        latestRelease = it
+                        showUpdateDialog = true
+                    }
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(initialNavigation) {
+        if (initialNavigation.isNotEmpty()) {
+            when (initialNavigation) {
+                "settings" -> navController.navigate(Route.SETTINGS)
+                "language" -> navController.navigate(Route.LANGUAGE)
+                "appearance" -> navController.navigate(Route.APPEARANCE)
+            }
+        }
+    }
+
+    val onNavigateBack: () -> Unit = {
+        with(navController) {
+            val state = currentBackStackEntry?.lifecycle?.currentState
+            if (state != null && state.isAtLeast(Lifecycle.State.STARTED)) {
+                popBackStack()
+            }
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        NavHost(
+                modifier = Modifier.fillMaxSize(),
+                navController = navController,
+                startDestination = Route.CHANNEL_LIBRARY
+        ) {
+            animatedComposable(Route.PLAYER) {
+                val url = playbackState.playingUrl
+                val displayUrl = remember { mutableStateOf(url) }
+                val displayChannelUrl = remember { mutableStateOf(playbackState.initialChannelUrl) }
+                val displayVideoTitle = remember { mutableStateOf(playbackState.initialVideoTitle) }
+                val displayChannelId = remember { mutableStateOf(playbackState.initialChannelId) }
+
+                if (url != null) {
+                    displayUrl.value = url
+                    displayChannelUrl.value = playbackState.initialChannelUrl
+                    displayVideoTitle.value = playbackState.initialVideoTitle
+                    displayChannelId.value = playbackState.initialChannelId
+                }
+
+                if (displayUrl.value != null) {
+                    key(displayUrl.value) {
+                        PlayerPage(
+                                url = displayUrl.value!!,
+                                initialChannelUrl = displayChannelUrl.value,
+                                initialVideoTitle = displayVideoTitle.value,
+                                initialChannelId = displayChannelId.value,
+                                onBack = {
+                                    onNavigateBack()
+                                    viewModel.stopPlayback()
+                                }
+                        )
+                    }
+                }
+            }
+
+            animatedComposable(Route.HISTORY) {
+                HistoryPage(
+                        onBack = onNavigateBack,
+                        onPlay = { historyItem ->
+                            viewModel.startPlaybackFromHistory(historyItem)
+                            navController.navigate(Route.PLAYER) { launchSingleTop = true }
+                        },
+                        onEdit = { historyItem ->
+                            viewModel.startChannelEdit(historyItem, emptyList())
+                            navController.navigate(Route.CHANNEL_EDIT) { launchSingleTop = true }
+                            scope.launch(Dispatchers.IO) {
+                                val repository =
+                                        com.kzeng.zplus.data.repository.PlayerRepository(
+                                                context
+                                        )
+                                var channels = emptyList<M3U8Channel>()
+                                when {
+                                    historyItem.url.startsWith("http") ||
+                                            historyItem.url.startsWith("https") -> {
+                                        val result = repository.parseM3U8FromUrl(historyItem.url)
+                                        if (result is Result.Success) {
+                                            channels = result.data
+                                        }
+                                    }
+                                    historyItem.url.startsWith("file://") ||
+                                            historyItem.url.startsWith("content://") -> {
+                                        val uri = historyItem.url.toUri()
+                                        context.contentResolver.openInputStream(uri)?.use {
+                                                inputStream ->
+                                            val content = inputStream.bufferedReader().readText()
+                                            val result = repository.parseM3U8FromContent(content)
+                                            if (result is
+                                                            Result.Success
+                                            ) {
+                                                channels = result.data
+                                            }
+                                        }
+                                    }
+                                }
+                                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                                    viewModel.updateChannels(channels)
+                                }
+                            }
+                        }
+                )
+            }
+
+            animatedComposable(Route.CHANNEL_LIBRARY) {
+                ChannelLibraryPage(
+                    onNavigateToSettings = {
+                        navController.navigate(Route.SETTINGS) { launchSingleTop = true }
+                    },
+                    onNavigateToHistory = {
+                        navController.navigate(Route.HISTORY) { launchSingleTop = true }
+                    },
+                    onPlay = { playlist, channelUrl, title ->
+                        viewModel.startPlayback(playlist, channelUrl = channelUrl, videoTitle = title)
+                        navController.navigate(Route.PLAYER) { launchSingleTop = true }
+                    }
+                )
+            }
+
+            animatedComposable(Route.CHANNEL_EDIT) {
+                val editState by viewModel.channelEditState.collectAsState()
+                val displayItem = remember { mutableStateOf(editState.historyItem) }
+                val displayChannels = remember { mutableStateOf(editState.channels) }
+
+                if (editState.historyItem != null) {
+                    displayItem.value = editState.historyItem
+                    displayChannels.value = editState.channels
+                }
+
+                if (displayItem.value != null) {
+                    ChannelEditPage(
+                            historyItem = displayItem.value!!,
+                            channels = displayChannels.value,
+                            onBack = {
+                                onNavigateBack()
+                                viewModel.stopChannelEdit()
+                            }
+                    )
+                }
+            }
+
+            animatedComposable(Route.SETTINGS) {
+                SettingsPage(
+                        onNavigateBack = onNavigateBack,
+                        onNavigateToPlayer = {
+                            navController.navigate(Route.PLAYER_SETTINGS) { launchSingleTop = true }
+                        },
+                        onNavigateToVideo = {
+                            navController.navigate(Route.VIDEO_SETTINGS) { launchSingleTop = true }
+                        },
+                        onNavigateToAppearance = {
+                            navController.navigate(Route.APPEARANCE) { launchSingleTop = true }
+                        },
+                        onNavigateToDataManagement = {
+                            navController.navigate(Route.DATA_MANAGEMENT) { launchSingleTop = true }
+                        },
+                        onNavigateToProxy = {
+                            navController.navigate(Route.NETWORK) { launchSingleTop = true }
+                        },
+                        onNavigateToAbout = {
+                            navController.navigate(Route.ABOUT) { launchSingleTop = true }
+                        },
+                        onNavigateToChannelLibrary = {
+                            navController.navigate(Route.CHANNEL_LIBRARY_SETTINGS) { launchSingleTop = true }
+                        }
+                )
+            }
+            animatedComposable(Route.CHANNEL_LIBRARY_SETTINGS) {
+                ChannelLibrarySettingsPage(onNavigateBack = onNavigateBack)
+            }
+            animatedComposable(Route.PLAYER_SETTINGS) {
+                PlayerSettingsPage(onNavigateBack = onNavigateBack)
+            }
+            animatedComposable(Route.VIDEO_SETTINGS) {
+                VideoSettingsPage(onNavigateBack = onNavigateBack)
+            }
+            animatedComposable(Route.APPEARANCE) {
+                AppearancePage(
+                        onNavigateBack = onNavigateBack,
+                        onNavigateToDarkTheme = {
+                            navController.navigate(Route.DARK_THEME) { launchSingleTop = true }
+                        },
+                        onNavigateToLanguage = {
+                            navController.navigate(Route.LANGUAGE) { launchSingleTop = true }
+                        }
+                )
+            }
+            animatedComposable(Route.DARK_THEME) { DarkThemePage(onNavigateBack = onNavigateBack) }
+            animatedComposable(Route.LANGUAGE) { LanguagePage(onNavigateBack = onNavigateBack) }
+            animatedComposable(Route.DATA_MANAGEMENT) {
+                DataManagementPage(
+                    onNavigateBack = onNavigateBack,
+                    onNavigateToLogcat = {
+                        navController.navigate(Route.LOGCAT) { launchSingleTop = true }
+                    }
+                )
+            }
+            animatedComposable(Route.LOGCAT) {
+                LogcatPage(onNavigateBack = onNavigateBack)
+            }
+            animatedComposable(Route.NETWORK) { NetworkPage(onNavigateBack = onNavigateBack) }
+            animatedComposable(Route.ABOUT) {
+                AboutPage(
+                    onNavigateBack = onNavigateBack,
+                    onNavigateToUpdate = {
+                        navController.navigate(Route.UPDATE) { launchSingleTop = true }
+                    }
+                )
+            }
+            animatedComposable(Route.UPDATE) { UpdatePage(onNavigateBack = onNavigateBack) }
+        }
+    }
+
+    if (showUpdateDialog) {
+        UpdateDialog(onDismissRequest = { showUpdateDialog = false }, latestRelease = latestRelease)
+    }
+}

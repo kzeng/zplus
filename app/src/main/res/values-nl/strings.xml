@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources> 
+    <string name="copy">Kopiëren</string>
+    <string name="paste">Plakken</string>
+    <string name="clear">Wissen</string>
+    <string name="open">Openen</string>
+    <string name="close">Sluiten</string>
+    <string name="off">Uit</string>
+    <string name="back">Terug</string>
+    <string name="cancel">Annuleren</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="all">Alles</string>
+    <string name="edit">Bewerken</string>
+    <string name="save">Opslaan</string>
+    <string name="export">Exporteren</string>
+    <string name="imports">Importeren</string>
+
+    <string name="clipboard_label">Tekst</string>
+
+    <string name="state">Status</string>
+    <string name="play">Afspelen</string>
+    <string name="idle">Inactief</string>
+    <string name="playing">Speelt af</string>
+    <string name="loading">Laden</string>
+    <string name="buffering">Bufferen</string>
+    <string name="paused">Gepauzeerd</string>
+    <string name="ended">Beëindigd</string>
+    <string name="unknown">Onbekend</string>
+
+    <string name="fullscreen">Volledig scherm</string>
+    <string name="exit_fullscreen">Volledig scherm afsluiten</string>
+    <string name="player_settings">Spelerinstellingen</string>
+
+    <string name="link_hint">Live bronlink (m3u8/m3u)</string>
+    <string name="local_import">Lokaal importeren</string>
+    <string name="last_played">Laatst afgespeeld</string>
+
+    <string name="loading_channels">Kanalenlijst laden…</string>
+    <string name="single_stream">Dit is een enkele livestream, geen kanalenlijst</string>
+    <string name="local_video">Lokale video</string>
+    <string name="unknown_video">Onbekende video</string>
+    <string name="playlist">Afspeellijst</string>
+    <string name="channel_count">Kanalenlijst (%d)</string>
+    <string name="search_channels">Kanalen zoeken</string>
+    <string name="quality">Kwaliteit</string>
+    <string name="auto">Automatisch</string>
+    <string name="bitrate">Bitrate</string>
+    <string name="program_list">Programmalijst</string>
+    
+    <string name="resolution">Resolutie</string>
+    <string name="frames">Frames (Verloren / Totaal)</string>
+    <string name="video_codec">Videocodec</string>
+    <string name="audio_codec">Audiocodec</string>
+    <string name="buffer_health">Buffergezondheid</string>
+    <string name="cpu_usage">CPU-gebruik</string>
+
+    <string name="history">Geschiedenis</string>
+    <string name="delete_history_item">Geschiedenis verwijderen</string>
+    <string name="no_play_history">Geen afspeelgeschiedenis</string>
+    <string name="search">Zoeken</string>
+    <string name="search_history">Geschiedenis doorzoeken</string>
+    <string name="select_all">Alles selecteren</string>
+    <plurals name="multiselect_item_count">
+        <item quantity="one">%1$d geselecteerd</item>
+        <item quantity="other">%1$d geselecteerd</item>
+    </plurals>
+    <string name="edit_channels">Kanalen bewerken</string>
+    <string name="unsaved_changes">Niet-opgeslagen wijzigingen</string>
+    <string name="save_changes_prompt">U heeft niet-opgeslagen wijzigingen. Wilt u deze opslaan?</string>
+    <string name="save_success">Succesvol opgeslagen</string>
+    <string name="no_history_to_save">Geen geschiedenis om op te slaan</string>
+    
+    <string name="settings">Instellingen</string>
+    <string name="player">Speler</string>
+    <string name="player_desc">Automatisch afspelen, achtergrond afspelen, beeld-in-beeld</string>
+    <string name="video">Video</string>
+    <string name="video_desc">Beeldverhouding, decoder</string>
+    <string name="appearance">Uiterlijk</string>
+    <string name="appearance_desc">Thema, kleur, taal</string>
+    <string name="data_management">Gegevensbeheer</string>
+    <string name="data_management_desc">Geschiedenis back-uppen en herstellen</string>
+    <string name="network">Netwerk</string>
+    <string name="network_desc">Proxy, spelerstatistieken</string>
+    <string name="about">Over</string>
+    <string name="about_desc">App-info en versie</string>
+    
+    <string name="playback_behavior">Afspeelgedrag</string>
+    <string name="controls">Bediening</string>
+    <string name="interface_control">Interfacebediening</string>
+    <string name="auto_play">Automatisch afspelen</string>
+    <string name="auto_play_desc">Afspelen automatisch starten bij openen video</string>
+    <string name="epg_markers">EPG-markeringen</string>
+    <string name="epg_markers_desc">EPG-programmasegmentmarkeringen weergeven op voortgangsbalk</string>
+    <string name="auto_hide_controls">Bedieningsbalk automatisch verbergen</string>
+    <string name="auto_hide_controls_desc">Bedieningsbalk automatisch verbergen tijdens afspelen</string>
+    <string name="pip">Beeld-in-beeld</string>
+    <string name="pip_desc">Beeld-in-beeld-modus toestaan</string>
+    <string name="pip_unsupported">Vereist Android 8.0 of hoger</string>
+    <string name="background_play">Afspelen op achtergrond</string>
+    <string name="background_play_desc">Afspelen toestaan op de achtergrond</string>
+    <string name="background_play_battery_hint">Vereist uitzondering op batterij-optimalisatie</string>
+    <string name="battery_configuration">Batterijconfiguratie</string>
+    <string name="battery_configuration_desc">Uitzondering op batterij-optimalisatie verlenen voor stabiel afspelen op achtergrond</string>
+    <string name="keep_screen_on">Scherm aan houden</string>
+    <string name="keep_screen_on_desc">Voorkomen dat scherm uitgaat tijdens afspelen</string>
+
+    <string name="display">Weergave</string>
+    <string name="decoder">Decoder</string>
+    <string name="aspect_ratio">Beeldverhouding</string>
+    <string name="aspect_ratio_fill">Vullen</string>
+    <string name="aspect_ratio_original">Origineel</string>
+    <string name="quality_preference">Kwaliteitsvoorkeur</string>
+    <string name="quality_preference_default">Standaard (Hoogste)</string>
+    <string name="quality_preference_saver">Databesparing</string>
+    <string name="mirror_flip">Spiegelen</string>
+    <string name="mirror_flip_desc">Video horizontaal spiegelen</string>
+    <string name="decoder_hardware">Hardware</string>
+    <string name="decoder_software">Software</string>
+
+    <string name="dark_theme">Donker thema</string>
+    <string name="additional_settings">Aanvullende instellingen</string>
+    <string name="high_contrast">Donker thema met hoog contrast</string>
+    <string name="dynamic_color">Dynamische kleuren</string>
+    <string name="dynamic_color_desc">Kleuren van achtergrond gebruiken als app-thema</string>
+    <string name="language">Taal</string>
+    <string name="select_language">Selecteer taal</string>
+    <string name="follow_system">Systeem volgen</string>
+    <string name="system_settings">Systeeminstellingen</string>
+
+    <string name="logcat_desc">Applicatie runtime logs</string>
+    <string name="logcat_subtitle">Tik om te starten</string>
+    <string name="recording">Opnemen…</string>
+    <string name="stop_recording">Opname stoppen</string>
+    <string name="no_logs_available">Geen logs beschikbaar</string>
+    <string name="export_history">Geschiedenis exporteren</string>
+    <string name="export_history_desc">Geschiedenis exporteren naar bestand voor back-up</string>
+    <string name="export_success">Exporteren geslaagd</string>
+    <string name="export_success_at">Exporteren geslaagd, opgeslagen op: %s</string>
+    <string name="export_failed">Exporteren mislukt</string>
+    <string name="no_history_to_export">Geen geschiedenis om te exporteren</string>
+    <string name="restore_history">Geschiedenis importeren</string>
+    <string name="restore_history_desc">Geschiedenis importeren uit back-upbestand</string>
+    <plurals name="restore_success">
+        <item quantity="one">%d geschiedenis-item succesvol hersteld</item>
+        <item quantity="other">%d geschiedenis-items succesvol hersteld</item>
+    </plurals>
+    <string name="restore_failed">Herstellen mislukt</string>
+    <string name="item_deleted">Verwijderd</string>
+
+    <string name="proxy">Proxy</string>
+    <string name="proxy_desc">Netwerktoegang via proxyserver</string>
+    <string name="player_stats">Spelerstatistieken</string>
+    <string name="player_stats_desc">Spelerstatistiekknop weergeven op afspeelpagina</string>
+
+    <string name="project_homepage">Project-homepage</string>
+    <string name="project_homepage_desc">Broncode en projectinfo bekijken</string>
+    <string name="version_release">Versie-release</string>
+    <string name="version_release_desc">Nieuwste versie en updatelog bekijken</string>
+    <string name="issue_feedback">Github Issues</string>
+    <string name="issue_feedback_desc">Fouten melden of suggesties doen</string>
+    <string name="sponsor">Sponsoren</string>
+    <string name="sponsor_desc">Ondersteun deze app via GitHub Sponsors</string>
+    <string name="auto_check_update">Automatisch controleren op updates</string>
+    <string name="check_for_updates_desc">Automatisch controleren op updates via GitHub</string>
+    <string name="enable_auto_check_update">Auto-updatecontrole inschakelen</string>
+    <string name="update_channel">Updatekanaal</string>
+    <string name="stable_channel">Stabiel</string>
+    <string name="pre_release_channel">Preview</string>
+    <string name="check_for_updates">Controleren op updates</string>
+    <string name="update_channel_desc">Kies tussen stabiele releases of pre-release versies met de nieuwste functies</string>
+    <string name="update">Updaten</string>
+    <string name="already_latest_version">Al de nieuwste versie</string>
+    <string name="check_update_failed">Controleren op updates mislukt</string>
+    
+    <string name="open_source_licenses_title">Open Source Licenties</string>
+    <string name="open_source_licenses_desc_about">Informatie over open source licenties bekijken</string>
+    <string name="package_name">Pakketnaam</string>
+    <string name="debug_build">Debug Build</string>
+    <string name="release_build">Release Build</string>
+    <string name="unknown_version">Onbekende versie</string>
+    <string name="build_type">Build-type</string>
+    <string name="version">Versie</string>
+</resources>
