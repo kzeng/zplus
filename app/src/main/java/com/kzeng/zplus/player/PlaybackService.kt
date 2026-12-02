@@ -111,7 +111,7 @@ class PlaybackService : MediaSessionService() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(currentTitle)
             .setContentText(currentEpgTitle)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.zplus_logo)
             .setContentIntent(pendingIntent)
             .setStyle(androidx.media3.session.MediaStyleNotificationHelper.MediaStyle(session))
             .setOngoing(true)
@@ -123,7 +123,7 @@ class PlaybackService : MediaSessionService() {
         val pendingIntent = createMainActivityPendingIntent()
         
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.zplus_logo)
             .setContentIntent(pendingIntent)
             .build()
     }
