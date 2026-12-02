@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources> 
+<resources>
+    <string name="favorites_backup_description">將目前頻道收藏備份為 JSON 檔案。</string>
+    <string name="export_favorites">匯出收藏</string>
+    <string name="import_favorites">匯入收藏</string>
+    <string name="favorites_import_warning">匯入會以檔案中的收藏取代目前收藏。頻道會依播放網址或 TVG ID 配對。</string>
+    <string name="favorites_exported">已匯出收藏。</string>
+    <string name="favorites_imported">已匯入收藏，配對到 %1$d 個頻道。</string>
+    <string name="favorites_backup_failed">無法讀取或寫入收藏檔案。</string>
     <string name="channel_library_settings">頻道庫設定</string>
     <string name="channel_library_settings_desc">設定頻道清單來源並匯入或同步頻道。</string>
     <string name="take_screenshot">截圖</string>

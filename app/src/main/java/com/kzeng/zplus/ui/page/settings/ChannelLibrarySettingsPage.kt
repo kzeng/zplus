@@ -2,6 +2,7 @@ package com.kzeng.zplus.ui.page.settings
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -18,9 +19,11 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,7 +45,9 @@ import com.kzeng.zplus.R
 import com.kzeng.zplus.ui.component.BackButton
 import com.kzeng.zplus.ui.component.SearchBar
 import com.kzeng.zplus.util.manager.ChannelLibraryManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
@@ -57,6 +62,8 @@ fun ChannelLibrarySettingsPage(onNavigateBack: () -> Unit) {
     var sourceInput by remember(state.source) {
         mutableStateOf(state.source.ifBlank { DEFAULT_PLAYLIST_SOURCE })
     }
+    var isBackingUpFavorites by remember { mutableStateOf(false) }
+    var showImportWarning by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { ChannelLibraryManager.load(context) }
 
@@ -70,6 +77,73 @@ fun ChannelLibrarySettingsPage(onNavigateBack: () -> Unit) {
             sourceInput = it.toString()
             scope.launch { ChannelLibraryManager.sync(context, sourceInput) }
         }
+    }
+
+    val favoritesExportPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) {
+            isBackingUpFavorites = false
+        } else {
+            scope.launch {
+                val result = runCatching {
+                    val content = withContext(Dispatchers.IO) {
+                        ChannelLibraryManager.exportFavoritesJson(context)
+                    }
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { output ->
+                            output.write(content.toByteArray(Charsets.UTF_8))
+                        } ?: error("Cannot open selected file")
+                    }
+                }
+                isBackingUpFavorites = false
+                Toast.makeText(
+                    context,
+                    if (result.isSuccess) R.string.favorites_exported else R.string.favorites_backup_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    val favoritesImportPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) {
+            isBackingUpFavorites = false
+        } else {
+            scope.launch {
+                val result = runCatching {
+                    val content = withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                            ?: error("Cannot open selected file")
+                    }
+                    ChannelLibraryManager.importFavoritesJson(context, content)
+                }
+                isBackingUpFavorites = false
+                val message = result.fold(
+                    onSuccess = { context.getString(R.string.favorites_imported, it) },
+                    onFailure = { context.getString(R.string.favorites_backup_failed) }
+                )
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    if (showImportWarning) {
+        AlertDialog(
+            onDismissRequest = { showImportWarning = false },
+            title = { Text(stringResource(R.string.import_favorites)) },
+            text = { Text(stringResource(R.string.favorites_import_warning)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showImportWarning = false
+                    isBackingUpFavorites = true
+                    favoritesImportPicker.launch(arrayOf("application/json", "text/json", "*/*"))
+                }) { Text(stringResource(R.string.import_favorites)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImportWarning = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 
     Scaffold(
@@ -102,6 +176,26 @@ fun ChannelLibrarySettingsPage(onNavigateBack: () -> Unit) {
                     androidx.compose.material3.Icon(Icons.Outlined.FolderOpen, contentDescription = null)
                     Text(stringResource(R.string.import_m3u), Modifier.padding(start = 6.dp))
                 }
+            }
+            Text(
+                text = stringResource(R.string.favorites_backup_description),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(
+                    modifier = Modifier.weight(1f),
+                    enabled = !isBackingUpFavorites,
+                    onClick = {
+                        isBackingUpFavorites = true
+                        favoritesExportPicker.launch("zplus-favorites.json")
+                    }
+                ) { Text(stringResource(R.string.export_favorites)) }
+                OutlinedButton(
+                    modifier = Modifier.weight(1f),
+                    enabled = !isBackingUpFavorites,
+                    onClick = { showImportWarning = true }
+                ) { Text(stringResource(R.string.import_favorites)) }
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             if (state.lastSync > 0) {

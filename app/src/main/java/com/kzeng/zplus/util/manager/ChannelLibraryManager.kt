@@ -46,6 +46,10 @@ object ChannelLibraryManager {
     val state: StateFlow<ChannelLibraryState> = _state.asStateFlow()
 
     private const val FILE_NAME = "channel-library.json"
+    private const val FAVORITES_FORMAT = "zplus-channel-favorites"
+    private const val FAVORITES_FORMAT_VERSION = 1
+    private const val MAX_FAVORITES_FILE_CHARS = 5_000_000
+    private const val MAX_FAVORITE_ENTRIES = 50_000
     private const val BBC_EARTH_LOGO = "https://upload.wikimedia.org/wikipedia/commons/7/7e/BBC_Earth_2023.svg"
     private var initialized = false
 
@@ -187,6 +191,62 @@ object ChannelLibraryManager {
             }
             persist(context)
         }
+    }
+
+    suspend fun exportFavoritesJson(context: Context): String = withContext(Dispatchers.IO) {
+        load(context)
+        val favorites = JSONArray()
+        _state.value.channels.filter { it.favorite }.forEach { channel ->
+            favorites.put(JSONObject().apply {
+                put("stableKey", channel.stableKey)
+                put("url", channel.url)
+                put("tvgId", channel.tvgId)
+                put("sourceName", channel.sourceName)
+            })
+        }
+        JSONObject()
+            .put("format", FAVORITES_FORMAT)
+            .put("version", FAVORITES_FORMAT_VERSION)
+            .put("exportedAt", System.currentTimeMillis())
+            .put("favorites", favorites)
+            .toString(2)
+    }
+
+    /** Replaces current favorites with entries matching this library by key, URL, or TVG ID. */
+    suspend fun importFavoritesJson(context: Context, content: String): Int = withContext(Dispatchers.IO) {
+        load(context)
+        require(content.length <= MAX_FAVORITES_FILE_CHARS) { "Favorites file is too large" }
+
+        val root = JSONObject(content)
+        require(root.optString("format") == FAVORITES_FORMAT) { "Unsupported favorites file" }
+        require(root.optInt("version") == FAVORITES_FORMAT_VERSION) { "Unsupported favorites file version" }
+        val favorites = root.optJSONArray("favorites") ?: error("Favorites list is missing")
+        require(favorites.length() <= MAX_FAVORITE_ENTRIES) { "Favorites list is too large" }
+
+        val stableKeys = mutableSetOf<String>()
+        val urls = mutableSetOf<String>()
+        val tvgIds = mutableSetOf<String>()
+        for (index in 0 until favorites.length()) {
+            val item = favorites.optJSONObject(index) ?: error("Invalid favorite entry")
+            item.optString("stableKey").takeIf(String::isNotBlank)?.let(stableKeys::add)
+            item.optString("url").takeIf(String::isNotBlank)?.let(urls::add)
+            item.optString("tvgId").takeIf(String::isNotBlank)?.let(tvgIds::add)
+            require(
+                item.optString("stableKey").isNotBlank() ||
+                    item.optString("url").isNotBlank() ||
+                    item.optString("tvgId").isNotBlank()
+            ) { "Favorite entry has no channel identifier" }
+        }
+
+        var matchedCount = 0
+        val updatedChannels = _state.value.channels.map { channel ->
+            val isFavorite = channel.stableKey in stableKeys || channel.url in urls || channel.tvgId in tvgIds
+            if (isFavorite) matchedCount++
+            channel.copy(favorite = isFavorite)
+        }
+        _state.value = _state.value.copy(channels = updatedChannels)
+        persist(context)
+        matchedCount
     }
 
     private suspend fun persist(context: Context) = withContext(Dispatchers.IO) {

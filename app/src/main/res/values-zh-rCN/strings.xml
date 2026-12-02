@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources> 
+<resources>
+    <string name="favorites_backup_description">将当前频道收藏备份为 JSON 文件。</string>
+    <string name="export_favorites">导出收藏</string>
+    <string name="import_favorites">导入收藏</string>
+    <string name="favorites_import_warning">导入会用文件中的收藏替换当前收藏。频道按播放地址或 TVG ID 匹配。</string>
+    <string name="favorites_exported">已导出收藏。</string>
+    <string name="favorites_imported">已导入收藏，匹配到 %1$d 个频道。</string>
+    <string name="favorites_backup_failed">无法读取或写入收藏文件。</string>
     <string name="channel_library">频道库</string>
     <string name="channel_library_settings">频道库配置</string>
     <string name="channel_library_settings_desc">设置频道列表来源并导入或同步频道。</string>

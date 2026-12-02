@@ -7,6 +7,13 @@
     <string name="playlist_source">Playlist URL or file</string>
     <string name="sync_playlist">Sync</string>
     <string name="import_m3u">Import M3U</string>
+    <string name="favorites_backup_description">Back up the current channel favorites as a JSON file.</string>
+    <string name="export_favorites">Export favorites</string>
+    <string name="import_favorites">Import favorites</string>
+    <string name="favorites_import_warning">Importing replaces the current favorites with the favorites in this file. Channels are matched by URL or TVG ID.</string>
+    <string name="favorites_exported">Favorites exported.</string>
+    <string name="favorites_imported">Favorites imported. %1$d channels matched.</string>
+    <string name="favorites_backup_failed">Could not read or write the favorites file.</string>
     <string name="take_screenshot">Take screenshot</string>
     <string name="screenshot_saved">Screenshot saved to Pictures/Zplus.</string>
     <string name="screenshot_failed">Could not save screenshot.</string>
