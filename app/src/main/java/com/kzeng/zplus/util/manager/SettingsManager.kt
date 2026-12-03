@@ -249,7 +249,7 @@ internal class PreferenceManagerImpl(context: Context) {
     fun getProxyPort(): Int = getInt(KEY_PROXY_PORT, 8080)
     fun setProxyPort(value: Int) = putInt(KEY_PROXY_PORT, value)
 
-    fun getShowPlayerStats(): Boolean = getBoolean(KEY_SHOW_PLAYER_STATS, false)
+    fun getShowPlayerStats(): Boolean = getBoolean(KEY_SHOW_PLAYER_STATS, true)
     fun setShowPlayerStats(value: Boolean) = putBoolean(KEY_SHOW_PLAYER_STATS, value)
     
     fun getKeepScreenOn(): Boolean = getBoolean(KEY_KEEP_SCREEN_ON, true)

@@ -3,7 +3,6 @@ package com.kzeng.zplus.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.kzeng.zplus.util.manager.HistoryItem
-import com.kzeng.zplus.util.parser.M3U8Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,18 +14,10 @@ data class PlaybackState(
     val initialChannelId: String? = null
 )
 
-data class ChannelEditState(
-    val historyItem: HistoryItem? = null,
-    val channels: List<M3U8Channel> = emptyList()
-)
-
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     
     private val _playbackState = MutableStateFlow(PlaybackState())
     val playbackState: StateFlow<PlaybackState> = _playbackState.asStateFlow()
-    
-    private val _channelEditState = MutableStateFlow(ChannelEditState())
-    val channelEditState: StateFlow<ChannelEditState> = _channelEditState.asStateFlow()
     
     fun startPlayback(
         url: String,
@@ -55,15 +46,4 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _playbackState.value = PlaybackState()
     }
     
-    fun startChannelEdit(historyItem: HistoryItem, channels: List<M3U8Channel>) {
-        _channelEditState.value = ChannelEditState(historyItem = historyItem, channels = channels)
-    }
-    
-    fun updateChannels(channels: List<M3U8Channel>) {
-        _channelEditState.value = _channelEditState.value.copy(channels = channels)
-    }
-    
-    fun stopChannelEdit() {
-        _channelEditState.value = ChannelEditState()
-    }
 }

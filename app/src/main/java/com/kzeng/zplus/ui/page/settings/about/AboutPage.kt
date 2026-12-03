@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ContactSupport
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,7 +30,6 @@ import com.kzeng.zplus.ui.component.PreferenceSwitchWithDivider
 import com.kzeng.zplus.util.manager.SettingsManager
 
 private const val repoUrl = "https://github.com/kzeng/zplus"
-private const val issueUrl = "$repoUrl/issues"
 private const val authorGithubUrl = "https://github.com/kzeng"
 private const val authorEmail = "zengkai001@gmail.com"
 
@@ -153,14 +151,6 @@ fun AboutPage(
                     description = stringResource(R.string.project_homepage_desc),
                     icon = Icons.Outlined.Description
                 ) { openUrl(repoUrl) }
-            }
-            
-            item {
-                PreferenceItemLarge(
-                    title = stringResource(R.string.issue_feedback),
-                    description = stringResource(R.string.issue_feedback_desc),
-                    icon = Icons.AutoMirrored.Outlined.ContactSupport
-                ) { openUrl(issueUrl) }
             }
             
             item {

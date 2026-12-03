@@ -4,7 +4,6 @@ object Route {
     const val HISTORY = "history"
     const val CHANNEL_LIBRARY = "channel_library"
     const val PLAYER = "player"
-    const val CHANNEL_EDIT = "channel_edit"
     const val SETTINGS = "settings"
     const val CHANNEL_LIBRARY_SETTINGS = "channel_library_settings"
     const val PLAYER_SETTINGS = "player_settings"

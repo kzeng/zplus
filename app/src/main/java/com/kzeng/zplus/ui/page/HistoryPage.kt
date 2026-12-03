@@ -41,8 +41,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun HistoryPage(
     onBack: () -> Unit,
-    onPlay: (HistoryItem) -> Unit,
-    onEdit: ((HistoryItem) -> Unit)? = null
+    onPlay: (HistoryItem) -> Unit
 ) {
     val context = LocalContext.current
     val resources = androidx.compose.ui.platform.LocalResources.current
@@ -270,14 +269,11 @@ fun HistoryPage(
                                     selectedItems = setOf(item.historySelectionKey())
                                 }
                             },
-                            onEdit = if (!isSelectionMode && onEdit != null) {
-                                { onEdit(item) }
-                            } else null,
                             name = item.name,
                             logoUrl = item.logoUrl,
                             showLogoPlaceholder = true,
                             url = null,
-                            contentEndPadding = if (isSelectionMode) 16.dp else if (onEdit != null) 144.dp else 96.dp,
+                            contentEndPadding = if (isSelectionMode) 16.dp else 96.dp,
                             tags = listOf("${stringResource(R.string.last_played)}: ${item.timestamp.formatDateTime()}"),
                             leadingIcon = if (isSelectionMode) {
                                 {

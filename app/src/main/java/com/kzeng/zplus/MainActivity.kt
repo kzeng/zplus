@@ -21,7 +21,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -40,8 +39,6 @@ import com.kzeng.zplus.ui.theme.SettingsProvider
 import com.kzeng.zplus.util.LanguageContextWrapper
 import com.kzeng.zplus.util.manager.SettingsManager
 import com.kzeng.zplus.util.UpdateUtil
-import com.kzeng.zplus.util.common.Result
-import com.kzeng.zplus.util.parser.M3U8Channel
 import com.kzeng.zplus.viewmodel.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -187,43 +184,6 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
                         onPlay = { historyItem ->
                             viewModel.startPlaybackFromHistory(historyItem)
                             navController.navigate(Route.PLAYER) { launchSingleTop = true }
-                        },
-                        onEdit = { historyItem ->
-                            viewModel.startChannelEdit(historyItem, emptyList())
-                            navController.navigate(Route.CHANNEL_EDIT) { launchSingleTop = true }
-                            scope.launch(Dispatchers.IO) {
-                                val repository =
-                                        com.kzeng.zplus.data.repository.PlayerRepository(
-                                                context
-                                        )
-                                var channels = emptyList<M3U8Channel>()
-                                when {
-                                    historyItem.url.startsWith("http") ||
-                                            historyItem.url.startsWith("https") -> {
-                                        val result = repository.parseM3U8FromUrl(historyItem.url)
-                                        if (result is Result.Success) {
-                                            channels = result.data
-                                        }
-                                    }
-                                    historyItem.url.startsWith("file://") ||
-                                            historyItem.url.startsWith("content://") -> {
-                                        val uri = historyItem.url.toUri()
-                                        context.contentResolver.openInputStream(uri)?.use {
-                                                inputStream ->
-                                            val content = inputStream.bufferedReader().readText()
-                                            val result = repository.parseM3U8FromContent(content)
-                                            if (result is
-                                                            Result.Success
-                                            ) {
-                                                channels = result.data
-                                            }
-                                        }
-                                    }
-                                }
-                                kotlinx.coroutines.withContext(Dispatchers.Main) {
-                                    viewModel.updateChannels(channels)
-                                }
-                            }
                         }
                 )
             }
@@ -241,28 +201,6 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
                         navController.navigate(Route.PLAYER) { launchSingleTop = true }
                     }
                 )
-            }
-
-            animatedComposable(Route.CHANNEL_EDIT) {
-                val editState by viewModel.channelEditState.collectAsState()
-                val displayItem = remember { mutableStateOf(editState.historyItem) }
-                val displayChannels = remember { mutableStateOf(editState.channels) }
-
-                if (editState.historyItem != null) {
-                    displayItem.value = editState.historyItem
-                    displayChannels.value = editState.channels
-                }
-
-                if (displayItem.value != null) {
-                    ChannelEditPage(
-                            historyItem = displayItem.value!!,
-                            channels = displayChannels.value,
-                            onBack = {
-                                onNavigateBack()
-                                viewModel.stopChannelEdit()
-                            }
-                    )
-                }
             }
 
             animatedComposable(Route.SETTINGS) {
