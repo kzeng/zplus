@@ -16,8 +16,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -169,6 +167,7 @@ fun ChannelListSection(
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (groupSet.size > 1) {
@@ -217,25 +216,16 @@ fun ChannelListSection(
                                 }
                             }
                         }
-                        Spacer(modifier = Modifier.width(4.dp))
                     }
-                    IconToggleButton(
-                        checked = showFavoritesOnly,
-                        onCheckedChange = { checked ->
+                    FilterChip(
+                        selected = showFavoritesOnly,
+                        onClick = {
                             view.slightHapticFeedback()
-                            showFavoritesOnly = checked
-                            if (checked) selectedGroup = ""
+                            showFavoritesOnly = !showFavoritesOnly
+                            if (showFavoritesOnly) selectedGroup = ""
                         },
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (showFavoritesOnly) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = stringResource(
-                                if (showFavoritesOnly) R.string.show_all_channels else R.string.show_favorite_channels
-                            ),
-                            tint = if (showFavoritesOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                        label = { Text(stringResource(R.string.favorites)) }
+                    )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
             } else {

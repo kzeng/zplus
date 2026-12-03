@@ -25,8 +25,6 @@
     <string name="playlist_sync_status">%1$d channels · synced %2$s</string>
     <string name="all_channels">All</string>
     <string name="favorites">Favorites</string>
-    <string name="show_favorite_channels">Show favorite channels</string>
-    <string name="show_all_channels">Show all channels</string>
     <string name="no_favorite_channels">No favorite channels yet.</string>
     <string name="category_filter">Category: %1$s</string>
     <string name="country_china">China</string>

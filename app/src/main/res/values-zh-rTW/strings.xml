@@ -19,8 +19,6 @@
     <string name="storage_permission_required">此 Android 版本需要儲存權限才能儲存媒體。</string>
     <string name="all_channels">全部</string>
     <string name="favorites">收藏</string>
-    <string name="show_favorite_channels">顯示收藏頻道</string>
-    <string name="show_all_channels">顯示全部頻道</string>
     <string name="no_favorite_channels">尚無收藏頻道。</string>
     <string name="category_filter">分類：%1$s</string>
     <string name="category_animation">動畫</string>

@@ -24,8 +24,6 @@
     <string name="playlist_sync_status">%1$d 个频道 · 同步于 %2$s</string>
     <string name="all_channels">全部</string>
     <string name="favorites">收藏</string>
-    <string name="show_favorite_channels">显示收藏频道</string>
-    <string name="show_all_channels">显示全部频道</string>
     <string name="no_favorite_channels">还没有收藏频道。</string>
     <string name="category_filter">分类：%1$s</string>
     <string name="country_china">中国国内</string>
