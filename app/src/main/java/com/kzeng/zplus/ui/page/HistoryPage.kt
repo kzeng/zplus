@@ -10,14 +10,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.material3.TopAppBarDefaults
@@ -31,20 +28,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
-import android.widget.Toast
 import com.kzeng.zplus.R
 import com.kzeng.zplus.ui.common.HapticFeedback.slightHapticFeedback
 import com.kzeng.zplus.ui.component.SearchBar
 import com.kzeng.zplus.ui.component.SwipeableCard
 import com.kzeng.zplus.util.manager.HistoryItem
 import com.kzeng.zplus.util.manager.HistoryManager
-import com.kzeng.zplus.util.manager.DataManager
 import com.kzeng.zplus.util.common.formatDateTime
-import com.kzeng.zplus.util.manager.rememberBackupExportLauncher
-import com.kzeng.zplus.util.manager.rememberHistoryRestoreLauncher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +51,6 @@ fun HistoryPage(
     val historyList by HistoryManager.historyFlow.collectAsState()
     var selectedItems by remember { mutableStateOf(setOf<String>()) }
     val isSelectionMode = selectedItems.isNotEmpty()
-    var showMenu by remember { mutableStateOf(false) }
     var showClearConfirmation by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var isSearching by remember { mutableStateOf(false) }
@@ -96,16 +86,6 @@ fun HistoryPage(
         if (historyList.isEmpty()) {
             isSearching = false
             searchQuery = ""
-        }
-    }
-
-    var backupContent by remember { mutableStateOf("") }
-
-    val launchExport = rememberBackupExportLauncher(backupContent)
-    
-    val (restoreLauncher, restoreMimeType) = rememberHistoryRestoreLauncher { success, count ->
-        if (success) {
-            HistoryManager.getHistory(context)
         }
     }
 
@@ -166,52 +146,6 @@ fun HistoryPage(
                                 if (!isSearching) searchQuery = ""
                             }) {
                                 Icon(Icons.Outlined.Search, stringResource(R.string.search))
-                            }
-                        }
-                        Box {
-                            IconButton(onClick = { showMenu = true }) {
-                                Icon(Icons.Outlined.MoreVert, null)
-                            }
-                            DropdownMenu(
-                                expanded = showMenu,
-                                onDismissRequest = { showMenu = false }
-                            ) {
-                                if (historyList.isNotEmpty()) {
-                                    DropdownMenuItem(
-                                        leadingIcon = {
-                                            Icon(Icons.AutoMirrored.Outlined.DriveFileMove, null)
-                                        },
-                                        text = { Text(stringResource(R.string.export)) },
-                                        onClick = {
-                                            showMenu = false
-                                            scope.launch(Dispatchers.IO) {
-                                                val content = DataManager.prepareBackupContent(context)
-                                                withContext(Dispatchers.Main) {
-                                                    if (content != null) {
-                                                        backupContent = content
-                                                        launchExport()
-                                                    } else {
-                                                        Toast.makeText(
-                                                            context,
-                                                            resources.getString(R.string.no_history_to_export),
-                                                            Toast.LENGTH_SHORT
-                                                        ).show()
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    )
-                                }
-                                DropdownMenuItem(
-                                    leadingIcon = {
-                                        Icon(Icons.Outlined.Restore, null)
-                                    },
-                                    text = { Text(stringResource(R.string.imports)) },
-                                    onClick = {
-                                        showMenu = false
-                                        restoreLauncher.launch(restoreMimeType)
-                                    }
-                                )
                             }
                         }
                     }

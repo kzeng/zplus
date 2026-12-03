@@ -16,6 +16,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,6 +42,9 @@ fun ChannelListSection(
     isLoadingChannels: Boolean,
     listState: LazyListState,
     media3Player: com.kzeng.zplus.player.Media3Player?,
+    isCurrentChannelFavorite: Boolean,
+    isFavoriteEnabled: Boolean,
+    onToggleCurrentChannelFavorite: () -> Unit,
     onChannelClick: (M3U8Channel) -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -206,6 +211,23 @@ fun ChannelListSection(
                                 )
                             }
                         }
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    IconButton(
+                        onClick = {
+                            view.slightHapticFeedback()
+                            onToggleCurrentChannelFavorite()
+                        },
+                        enabled = isFavoriteEnabled,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isCurrentChannelFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = stringResource(
+                                if (isCurrentChannelFavorite) R.string.remove_favorite else R.string.add_favorite
+                            ),
+                            tint = if (isCurrentChannelFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))

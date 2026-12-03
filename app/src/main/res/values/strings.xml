@@ -167,6 +167,9 @@
     <string name="network_desc">Proxy, player stats</string>
     <string name="about">About</string>
     <string name="about_desc">Zplus info, project and version</string>
+    <string name="about_logo_description">Zplus logo</string>
+    <string name="about_author_github">Author GitHub</string>
+    <string name="about_author_email">Author email</string>
     <string name="project_attribution">Zplus open-source M3U8 player.</string>
     
     <string name="playback_behavior">Playback Behavior</string>

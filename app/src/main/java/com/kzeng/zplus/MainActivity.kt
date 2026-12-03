@@ -277,9 +277,6 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
                         onNavigateToAppearance = {
                             navController.navigate(Route.APPEARANCE) { launchSingleTop = true }
                         },
-                        onNavigateToDataManagement = {
-                            navController.navigate(Route.DATA_MANAGEMENT) { launchSingleTop = true }
-                        },
                         onNavigateToProxy = {
                             navController.navigate(Route.NETWORK) { launchSingleTop = true }
                         },
@@ -313,14 +310,6 @@ fun MainScreen(initialNavigation: String = "", viewModel: MainViewModel = viewMo
             }
             animatedComposable(Route.DARK_THEME) { DarkThemePage(onNavigateBack = onNavigateBack) }
             animatedComposable(Route.LANGUAGE) { LanguagePage(onNavigateBack = onNavigateBack) }
-            animatedComposable(Route.DATA_MANAGEMENT) {
-                DataManagementPage(
-                    onNavigateBack = onNavigateBack,
-                    onNavigateToLogcat = {
-                        navController.navigate(Route.LOGCAT) { launchSingleTop = true }
-                    }
-                )
-            }
             animatedComposable(Route.LOGCAT) {
                 LogcatPage(onNavigateBack = onNavigateBack)
             }

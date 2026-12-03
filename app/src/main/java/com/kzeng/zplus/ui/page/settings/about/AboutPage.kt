@@ -1,7 +1,11 @@
 package com.kzeng.zplus.ui.page.settings.about
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ContactSupport
@@ -9,12 +13,16 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import com.kzeng.zplus.R
 import com.kzeng.zplus.BuildConfig
 import com.kzeng.zplus.ui.component.BackButton
@@ -24,6 +32,8 @@ import com.kzeng.zplus.util.manager.SettingsManager
 
 private const val repoUrl = "https://github.com/kzeng/zplus"
 private const val issueUrl = "$repoUrl/issues"
+private const val authorGithubUrl = "https://github.com/kzeng"
+private const val authorEmail = "zengkai001@gmail.com"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,6 +85,8 @@ fun AboutPage(
         buildString {
             appendLine("Zplus")
             appendLine(projectAttribution)
+            appendLine("Author: $authorGithubUrl")
+            appendLine("Email: $authorEmail")
             appendLine("$versionString: $versionName ($versionCode)")
             appendLine("$packageNameString: ${context.packageName}")
             appendLine("$buildTypeString: $buildType")
@@ -103,6 +115,38 @@ fun AboutPage(
         LazyColumn(
             modifier = Modifier.padding(paddingValues)
         ) {
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.zplus_logo),
+                        contentDescription = stringResource(R.string.about_logo_description),
+                        modifier = Modifier.size(240.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                    Text(
+                        text = "Zplus",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            item {
+                PreferenceItemLarge(
+                    title = stringResource(R.string.about_author_github),
+                    description = authorGithubUrl,
+                    icon = Icons.Outlined.Person
+                ) { openUrl(authorGithubUrl) }
+            }
+            item {
+                PreferenceItemLarge(
+                    title = stringResource(R.string.about_author_email),
+                    description = authorEmail,
+                    icon = Icons.Outlined.Email
+                ) { openUrl("mailto:$authorEmail") }
+            }
             item {
                 PreferenceItemLarge(
                     title = stringResource(R.string.project_homepage),

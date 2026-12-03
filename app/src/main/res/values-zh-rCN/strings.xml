@@ -164,6 +164,9 @@
     <string name="network_desc">代理、播放统计</string>
     <string name="about">关于</string>
     <string name="about_desc">Zplus 项目信息和版本</string>
+    <string name="about_logo_description">Zplus 标志</string>
+    <string name="about_author_github">作者 GitHub</string>
+    <string name="about_author_email">作者邮箱</string>
     <string name="project_attribution">Zplus 开源 M3U8 播放器。</string>
     
     <string name="playback_behavior">播放行为</string>

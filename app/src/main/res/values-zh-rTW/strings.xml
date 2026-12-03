@@ -144,6 +144,9 @@
     <string name="network">網路</string>
     <string name="network_desc">代理、播放統計</string>
     <string name="about">關於</string>
+    <string name="about_logo_description">Zplus 標誌</string>
+    <string name="about_author_github">作者 GitHub</string>
+    <string name="about_author_email">作者電子郵件</string>
     <string name="about_desc">Zplus 專案資訊與版本</string>
     <string name="project_attribution">Zplus 開源 M3U8 播放器。</string>
     

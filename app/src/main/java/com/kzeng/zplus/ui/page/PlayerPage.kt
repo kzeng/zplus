@@ -722,6 +722,13 @@ private fun PlayerPageContent(
                         isLoadingChannels = uiState.isLoadingChannels,
                         listState = listState,
                         media3Player = media3Player,
+                        isCurrentChannelFavorite = isCurrentChannelFavorite,
+                        isFavoriteEnabled = currentChannel != null,
+                        onToggleCurrentChannelFavorite = {
+                            currentChannel?.let { channel ->
+                                scope.launch { ChannelLibraryManager.toggleFavorite(context, channel) }
+                            }
+                        },
                         onChannelClick = { channel ->
                             viewModel.switchChannel(channel)
                         },

@@ -42,7 +42,6 @@ fun SettingsPage(
     onNavigateToPlayer: () -> Unit = {},
     onNavigateToVideo: () -> Unit = {},
     onNavigateToAppearance: () -> Unit = {},
-    onNavigateToDataManagement: () -> Unit = {},
     onNavigateToProxy: () -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
     onNavigateToChannelLibrary: () -> Unit = {}
@@ -147,14 +146,6 @@ fun SettingsPage(
                     description = stringResource(R.string.appearance_desc),
                     icon = Icons.Rounded.Palette,
                     onClick = onNavigateToAppearance
-                )
-            }
-            item {
-                SettingItem(
-                    title = stringResource(R.string.data_management),
-                    description = stringResource(R.string.data_management_desc),
-                    icon = Icons.Rounded.Storage,
-                    onClick = onNavigateToDataManagement
                 )
             }
             item {
