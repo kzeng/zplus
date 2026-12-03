@@ -3,6 +3,8 @@ package com.kzeng.zplus.ui.component
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -32,10 +34,14 @@ import com.kzeng.zplus.util.manager.SettingsManager
 import java.util.Locale
 import kotlinx.coroutines.launch
 
+private enum class PlayerChannelPage { PROGRAM_GUIDE, CHANNELS, FAVORITES }
+
 @Composable
 fun ChannelListSection(
     channels: List<M3U8Channel>,
     currentChannelUrl: String,
+    epgPrograms: List<com.kzeng.zplus.util.parser.EpgProgram>,
+    isLoadingEpg: Boolean,
     modifier: Modifier = Modifier,
     actualPlayingUrl: String? = null,
     isLoadingChannels: Boolean,
@@ -51,7 +57,7 @@ fun ChannelListSection(
     var searchQuery by remember { mutableStateOf("") }
     var isSearching by remember { mutableStateOf(false) }
     var selectedGroup by remember { mutableStateOf("") }
-    var showFavoritesOnly by remember { mutableStateOf(false) }
+    var selectedPage by remember { mutableStateOf(PlayerChannelPage.CHANNELS) }
     var groupMenuExpanded by remember { mutableStateOf(false) }
     
     val groupSet = remember(channels) {
@@ -61,11 +67,11 @@ fun ChannelListSection(
             .sorted()
     }
     
-    val filteredChannels = remember(channels, channelLibraryState.channels, searchQuery, selectedGroup, showFavoritesOnly) {
+    val filteredChannels = remember(channels, channelLibraryState.channels, searchQuery, selectedGroup, selectedPage) {
         var result = channels
-        if (showFavoritesOnly) {
+        if (selectedPage == PlayerChannelPage.FAVORITES) {
             result = result.filter { channel -> ChannelLibraryManager.isFavorite(channel) }
-        } else if (selectedGroup.isNotEmpty()) {
+        } else if (selectedPage == PlayerChannelPage.CHANNELS && selectedGroup.isNotEmpty()) {
             result = result.filter { channel ->
                 channel.group.split(";").any { it.trim() == selectedGroup }
             }
@@ -88,7 +94,7 @@ fun ChannelListSection(
         }
     }
 
-    LaunchedEffect(searchQuery, selectedGroup, showFavoritesOnly) {
+    LaunchedEffect(searchQuery, selectedGroup, selectedPage) {
         listState.scrollToItem(0)
     }
     
@@ -106,20 +112,26 @@ fun ChannelListSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.channel_count, filteredChannels.size),
+                    text = if (selectedPage == PlayerChannelPage.PROGRAM_GUIDE) {
+                        stringResource(R.string.program_list)
+                    } else {
+                        stringResource(R.string.channel_count, filteredChannels.size)
+                    },
                     style = MaterialTheme.typography.titleMedium
                 )
-                if (channels.size > 1) {
+                if (channels.size > 1 || showPlayerStatsButton) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = {
-                                view.slightHapticFeedback()
-                                isSearching = !isSearching
-                            if (!isSearching) searchQuery = ""
-                            },
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(Icons.Outlined.Search, stringResource(R.string.search))
+                        if (channels.size > 1 && selectedPage != PlayerChannelPage.PROGRAM_GUIDE) {
+                            IconButton(
+                                onClick = {
+                                    view.slightHapticFeedback()
+                                    isSearching = !isSearching
+                                    if (!isSearching) searchQuery = ""
+                                },
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Icon(Icons.Outlined.Search, stringResource(R.string.search))
+                            }
                         }
                         if (showPlayerStatsButton) {
                             Spacer(modifier = Modifier.width(4.dp))
@@ -131,17 +143,10 @@ fun ChannelListSection(
                             }
                         }
                     }
-                } else if (showPlayerStatsButton) {
-                    IconButton(
-                        onClick = { showStatsDialog = true },
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(Icons.Default.Info, "Stats")
-                    }
                 }
             }
 
-            if (channels.size > 1) {
+            if (channels.size > 1 && selectedPage != PlayerChannelPage.PROGRAM_GUIDE) {
                 AnimatedVisibility(visible = isSearching) {
                     SearchBar(
                         modifier = Modifier
@@ -163,14 +168,40 @@ fun ChannelListSection(
                 }
             }
 
-            if (groupSet.size > 1 || channels.isNotEmpty()) {
+            if (channels.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (groupSet.size > 1) {
+                    FilterChip(
+                        selected = selectedPage == PlayerChannelPage.PROGRAM_GUIDE,
+                        onClick = {
+                            view.slightHapticFeedback()
+                            selectedPage = PlayerChannelPage.PROGRAM_GUIDE
+                            isSearching = false
+                        },
+                        label = { Text(stringResource(R.string.program_list)) }
+                    )
+                    FilterChip(
+                        selected = selectedPage == PlayerChannelPage.CHANNELS,
+                        onClick = {
+                            view.slightHapticFeedback()
+                            selectedPage = PlayerChannelPage.CHANNELS
+                        },
+                        label = { Text(stringResource(R.string.player_channels)) }
+                    )
+                    FilterChip(
+                        selected = selectedPage == PlayerChannelPage.FAVORITES,
+                        onClick = {
+                            view.slightHapticFeedback()
+                            selectedPage = PlayerChannelPage.FAVORITES
+                            selectedGroup = ""
+                        },
+                        label = { Text(stringResource(R.string.favorites)) }
+                    )
+                    if (groupSet.size > 1 && selectedPage == PlayerChannelPage.CHANNELS) {
                         Box {
                             FilterChip(
                                 selected = selectedGroup.isNotEmpty(),
@@ -197,7 +228,6 @@ fun ChannelListSection(
                                     onClick = {
                                         view.slightHapticFeedback()
                                         selectedGroup = ""
-                                        showFavoritesOnly = false
                                         groupMenuExpanded = false
                                     }
                                 )
@@ -208,7 +238,6 @@ fun ChannelListSection(
                                         onClick = {
                                             view.slightHapticFeedback()
                                             selectedGroup = group
-                                            showFavoritesOnly = false
                                             groupMenuExpanded = false
                                             scope.launch { listState.scrollToItem(0) }
                                         }
@@ -217,49 +246,58 @@ fun ChannelListSection(
                             }
                         }
                     }
-                    FilterChip(
-                        selected = showFavoritesOnly,
-                        onClick = {
-                            view.slightHapticFeedback()
-                            showFavoritesOnly = !showFavoritesOnly
-                            if (showFavoritesOnly) selectedGroup = ""
-                        },
-                        label = { Text(stringResource(R.string.favorites)) }
-                    )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
             } else {
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (filteredChannels.isEmpty()) {
-                    item {
+            when (selectedPage) {
+                PlayerChannelPage.PROGRAM_GUIDE -> when {
+                    isLoadingEpg -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CircularProgressIndicator()
+                            Spacer(Modifier.height(12.dp))
+                            Text(stringResource(R.string.program_guide_loading))
+                        }
+                    }
+                    epgPrograms.none { it.stopTime > System.currentTimeMillis() } -> Box(
+                        Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center
+                    ) {
                         Text(
-                            text = stringResource(
-                                if (showFavoritesOnly) R.string.no_favorite_channels else R.string.no_channels_found
-                            ),
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                            stringResource(R.string.program_guide_no_data),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                } else {
-                    items(
-                        items = filteredChannels,
-                        key = { channel -> channel.id }
-                    ) { channel ->
-                        ChannelItem(
-                            channel = channel,
-                            isPlaying = channel.url == currentChannelUrl,
-                            actualPlayingUrl = if (channel.url == currentChannelUrl) actualPlayingUrl else null,
-                            onClick = { onChannelClick(channel) }
-                        )
+                    else -> EpgProgramList(epgPrograms, selectedDate = null, modifier = Modifier.fillMaxSize())
+                }
+                PlayerChannelPage.CHANNELS, PlayerChannelPage.FAVORITES -> LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (filteredChannels.isEmpty()) {
+                        item {
+                            Text(
+                                text = stringResource(
+                                    if (selectedPage == PlayerChannelPage.FAVORITES) R.string.no_favorite_channels else R.string.no_channels_found
+                                ),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        items(items = filteredChannels, key = { channel -> channel.id }) { channel ->
+                            ChannelItem(
+                                channel = channel,
+                                isPlaying = channel.url == currentChannelUrl,
+                                actualPlayingUrl = if (channel.url == currentChannelUrl) actualPlayingUrl else null,
+                                onClick = { onChannelClick(channel) }
+                            )
+                        }
                     }
                 }
             }

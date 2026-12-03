@@ -51,6 +51,9 @@ object EpgManager {
         epgJob = scope.launch {
             cleanExpiredCache()
             loadCachedEpgData()
+            // Surface cached guide data before any network refresh so the current
+            // channel's guide can become available as soon as the playlist parses.
+            onEpgLoadedCallback?.invoke(attachEpgToChannels(channels))
             downloadAndParseEpg(epgUrl, client)
             val channelsWithEpg = attachEpgToChannels(channels)
             onEpgLoadedCallback?.invoke(channelsWithEpg)

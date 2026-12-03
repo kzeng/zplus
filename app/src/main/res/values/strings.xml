@@ -128,7 +128,10 @@
     <string name="quality">Quality</string>
     <string name="auto">Auto</string>
     <string name="bitrate">Bitrate</string>
-    <string name="program_list">Program List</string>
+    <string name="program_list">Program Guide</string>
+    <string name="player_channels">Channels</string>
+    <string name="program_guide_loading">Loading program guide…</string>
+    <string name="program_guide_no_data">No program information available.</string>
 
     <string name="resolution">Resolution</string>
     <string name="frames">Frames (Dropped / Total)</string>

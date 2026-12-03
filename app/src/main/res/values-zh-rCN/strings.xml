@@ -126,7 +126,10 @@
     <string name="quality">画质</string>
     <string name="auto">自动</string>
     <string name="bitrate">比特率</string>
-    <string name="program_list">节目列表</string>
+    <string name="program_list">节目单</string>
+    <string name="player_channels">频道</string>
+    <string name="program_guide_loading">正在加载节目单…</string>
+    <string name="program_guide_no_data">暂无节目单数据。</string>
     
     <string name="resolution">分辨率</string>
     <string name="frames">帧数（丢弃 / 总数）</string>

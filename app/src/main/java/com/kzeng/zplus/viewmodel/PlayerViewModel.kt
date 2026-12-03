@@ -39,6 +39,7 @@ data class PlayerUiState(
     val actualPlayingUrl: String? = null,
     val channels: List<M3U8Channel> = emptyList(),
     val isLoadingChannels: Boolean = false,
+    val isLoadingEpg: Boolean = false,
     val showControls: Boolean = true,
     val enablePip: Boolean = true,
     val backgroundPlay: Boolean = false,
@@ -125,14 +126,22 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.value = _uiState.value.copy(channels = channelsWithEpg)
             }
         }
+        M3ULoader.setEpgLoadingCallback { isLoading ->
+            viewModelScope.launch(Dispatchers.Main) {
+                _uiState.value = _uiState.value.copy(isLoadingEpg = isLoading)
+            }
+        }
         
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 channels = emptyList(),
                 isLoadingChannels = true,
-                currentChannelUrl = "",
-                currentChannelId = null,
-                videoTitle = "",
+                isLoadingEpg = false,
+                // Start the supplied stream immediately while playlist metadata loads.
+                // If this is a playlist, the selected channel below replaces it as soon as parsing finishes.
+                currentChannelUrl = initialChannelUrl ?: url,
+                currentChannelId = initialChannelId,
+                videoTitle = initialVideoTitle.orEmpty(),
                 currentPosition = 0L,
                 duration = 0L,
                 bufferedPosition = 0L,
@@ -215,7 +224,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 )
             } catch (e: Exception) {
                 ErrorHandler.logError("PlayerViewModel", "Failed to load channels", e)
-                _uiState.value = _uiState.value.copy(isLoadingChannels = false)
+                _uiState.value = _uiState.value.copy(isLoadingChannels = false, isLoadingEpg = false)
             }
         }
     }

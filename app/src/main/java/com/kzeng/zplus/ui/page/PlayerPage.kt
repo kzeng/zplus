@@ -718,6 +718,8 @@ private fun PlayerPageContent(
                     ChannelListSection(
                         channels = uiState.channels,
                         currentChannelUrl = uiState.currentChannelUrl,
+                        epgPrograms = currentChannel?.epgPrograms.orEmpty(),
+                        isLoadingEpg = uiState.isLoadingEpg,
                         actualPlayingUrl = uiState.actualPlayingUrl,
                         isLoadingChannels = uiState.isLoadingChannels,
                         listState = listState,

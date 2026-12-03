@@ -42,16 +42,20 @@ object M3ULoader {
     }
     
     private var epgCallback: ((List<M3U8Channel>) -> Unit)? = null
+    private var epgLoadingCallback: ((Boolean) -> Unit)? = null
     
     suspend fun parseM3U8(content: String): Result<List<M3U8Channel>> = withContext(Dispatchers.IO) {
         try {
             val (channels, epgUrl) = M3UParser.parse(content)
             val m3u8Channels = channels.map { it.toM3U8Channel() }
             
-            if (epgUrl != null && channels.isNotEmpty()) {
+            val shouldLoadEpg = epgUrl != null && channels.isNotEmpty()
+            epgLoadingCallback?.invoke(shouldLoadEpg)
+            if (shouldLoadEpg) {
                 EpgManager.loadEpg(channels, epgUrl, client) { channelsWithEpg ->
                     val updatedChannels = channelsWithEpg.map { it.toM3U8Channel() }
                     epgCallback?.invoke(updatedChannels)
+                    epgLoadingCallback?.invoke(false)
                 }
             }
             
@@ -127,9 +131,14 @@ object M3ULoader {
     fun setEpgLoadedCallback(callback: (List<M3U8Channel>) -> Unit) {
         epgCallback = callback
     }
+
+    fun setEpgLoadingCallback(callback: (Boolean) -> Unit) {
+        epgLoadingCallback = callback
+    }
     
     fun clearEpgLoadedCallback() {
         epgCallback = null
+        epgLoadingCallback = null
         EpgManager.clear()
     }
     
