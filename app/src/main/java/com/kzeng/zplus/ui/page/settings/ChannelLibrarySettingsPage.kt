@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Refresh
@@ -190,12 +193,28 @@ fun ChannelLibrarySettingsPage(onNavigateBack: () -> Unit) {
                         isBackingUpFavorites = true
                         favoritesExportPicker.launch("zplus-favorites.json")
                     }
-                ) { Text(stringResource(R.string.export_favorites)) }
+                ) {
+                    androidx.compose.material3.Icon(
+                        Icons.Outlined.FileDownload,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.export_favorites), maxLines = 1)
+                }
                 OutlinedButton(
                     modifier = Modifier.weight(1f),
                     enabled = !isBackingUpFavorites,
                     onClick = { showImportWarning = true }
-                ) { Text(stringResource(R.string.import_favorites)) }
+                ) {
+                    androidx.compose.material3.Icon(
+                        Icons.Outlined.FileUpload,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.import_favorites), maxLines = 1)
+                }
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             if (state.lastSync > 0) {
