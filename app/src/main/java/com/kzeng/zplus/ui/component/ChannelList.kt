@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kzeng.zplus.R
 import com.kzeng.zplus.ui.common.HapticFeedback.slightHapticFeedback
+import com.kzeng.zplus.util.manager.ChannelLibraryManager
 import com.kzeng.zplus.util.parser.M3U8Channel
 import com.kzeng.zplus.util.manager.SettingsManager
 import java.util.Locale
@@ -42,18 +43,17 @@ fun ChannelListSection(
     isLoadingChannels: Boolean,
     listState: LazyListState,
     media3Player: com.kzeng.zplus.player.Media3Player?,
-    isCurrentChannelFavorite: Boolean,
-    isFavoriteEnabled: Boolean,
-    onToggleCurrentChannelFavorite: () -> Unit,
     onChannelClick: (M3U8Channel) -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
+    val channelLibraryState by ChannelLibraryManager.state.collectAsState()
     val showPlayerStatsButton = remember { SettingsManager.getShowPlayerStats(context) }
     var searchQuery by remember { mutableStateOf("") }
     var isSearching by remember { mutableStateOf(false) }
     var selectedGroup by remember { mutableStateOf("") }
+    var showFavoritesOnly by remember { mutableStateOf(false) }
     var groupMenuExpanded by remember { mutableStateOf(false) }
     
     val groupSet = remember(channels) {
@@ -63,9 +63,11 @@ fun ChannelListSection(
             .sorted()
     }
     
-    val filteredChannels = remember(channels, searchQuery, selectedGroup) {
+    val filteredChannels = remember(channels, channelLibraryState.channels, searchQuery, selectedGroup, showFavoritesOnly) {
         var result = channels
-        if (selectedGroup.isNotEmpty()) {
+        if (showFavoritesOnly) {
+            result = result.filter { channel -> ChannelLibraryManager.isFavorite(channel) }
+        } else if (selectedGroup.isNotEmpty()) {
             result = result.filter { channel ->
                 channel.group.split(";").any { it.trim() == selectedGroup }
             }
@@ -88,7 +90,7 @@ fun ChannelListSection(
         }
     }
 
-    LaunchedEffect(searchQuery, selectedGroup) {
+    LaunchedEffect(searchQuery, selectedGroup, showFavoritesOnly) {
         listState.scrollToItem(0)
     }
     
@@ -163,70 +165,75 @@ fun ChannelListSection(
                 }
             }
 
-            if (groupSet.size > 1) {
+            if (groupSet.size > 1 || channels.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box {
-                        FilterChip(
-                            selected = selectedGroup.isNotEmpty(),
-                            onClick = { groupMenuExpanded = true },
-                            label = {
-                                Text(
-                                    stringResource(
-                                        R.string.category_filter,
-                                        if (selectedGroup.isEmpty()) stringResource(R.string.all) else localizedCategoryLabel(selectedGroup)
-                                    ),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            },
-                            trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null) }
-                        )
-                        DropdownMenu(
-                            expanded = groupMenuExpanded,
-                            onDismissRequest = { groupMenuExpanded = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.all)) },
-                                leadingIcon = if (selectedGroup.isEmpty()) ({ Icon(Icons.Outlined.Check, contentDescription = null) }) else null,
-                                onClick = {
-                                    view.slightHapticFeedback()
-                                    selectedGroup = ""
-                                    groupMenuExpanded = false
-                                }
+                    if (groupSet.size > 1) {
+                        Box {
+                            FilterChip(
+                                selected = selectedGroup.isNotEmpty(),
+                                onClick = { groupMenuExpanded = true },
+                                label = {
+                                    Text(
+                                        stringResource(
+                                            R.string.category_filter,
+                                            if (selectedGroup.isEmpty()) stringResource(R.string.all) else localizedCategoryLabel(selectedGroup)
+                                        ),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null) }
                             )
-                            groupSet.forEach { group ->
+                            DropdownMenu(
+                                expanded = groupMenuExpanded,
+                                onDismissRequest = { groupMenuExpanded = false }
+                            ) {
                                 DropdownMenuItem(
-                                    text = { Text(localizedCategoryLabel(group), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                    leadingIcon = if (selectedGroup == group) ({ Icon(Icons.Outlined.Check, contentDescription = null) }) else null,
+                                    text = { Text(stringResource(R.string.all)) },
+                                    leadingIcon = if (selectedGroup.isEmpty()) ({ Icon(Icons.Outlined.Check, contentDescription = null) }) else null,
                                     onClick = {
                                         view.slightHapticFeedback()
-                                        selectedGroup = group
+                                        selectedGroup = ""
+                                        showFavoritesOnly = false
                                         groupMenuExpanded = false
-                                        scope.launch { listState.scrollToItem(0) }
                                     }
                                 )
+                                groupSet.forEach { group ->
+                                    DropdownMenuItem(
+                                        text = { Text(localizedCategoryLabel(group), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                        leadingIcon = if (selectedGroup == group) ({ Icon(Icons.Outlined.Check, contentDescription = null) }) else null,
+                                        onClick = {
+                                            view.slightHapticFeedback()
+                                            selectedGroup = group
+                                            showFavoritesOnly = false
+                                            groupMenuExpanded = false
+                                            scope.launch { listState.scrollToItem(0) }
+                                        }
+                                    )
+                                }
                             }
                         }
+                        Spacer(modifier = Modifier.width(4.dp))
                     }
-                    Spacer(modifier = Modifier.width(4.dp))
-                    IconButton(
-                        onClick = {
+                    IconToggleButton(
+                        checked = showFavoritesOnly,
+                        onCheckedChange = { checked ->
                             view.slightHapticFeedback()
-                            onToggleCurrentChannelFavorite()
+                            showFavoritesOnly = checked
+                            if (checked) selectedGroup = ""
                         },
-                        enabled = isFavoriteEnabled,
                         modifier = Modifier.size(40.dp)
                     ) {
                         Icon(
-                            imageVector = if (isCurrentChannelFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                            imageVector = if (showFavoritesOnly) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = stringResource(
-                                if (isCurrentChannelFavorite) R.string.remove_favorite else R.string.add_favorite
+                                if (showFavoritesOnly) R.string.show_all_channels else R.string.show_favorite_channels
                             ),
-                            tint = if (isCurrentChannelFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = if (showFavoritesOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -241,16 +248,29 @@ fun ChannelListSection(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(
-                    items = filteredChannels,
-                    key = { channel -> channel.id }
-                ) { channel ->
-                    ChannelItem(
-                        channel = channel,
-                        isPlaying = channel.url == currentChannelUrl,
-                        actualPlayingUrl = if (channel.url == currentChannelUrl) actualPlayingUrl else null,
-                        onClick = { onChannelClick(channel) }
-                    )
+                if (filteredChannels.isEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(
+                                if (showFavoritesOnly) R.string.no_favorite_channels else R.string.no_channels_found
+                            ),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    items(
+                        items = filteredChannels,
+                        key = { channel -> channel.id }
+                    ) { channel ->
+                        ChannelItem(
+                            channel = channel,
+                            isPlaying = channel.url == currentChannelUrl,
+                            actualPlayingUrl = if (channel.url == currentChannelUrl) actualPlayingUrl else null,
+                            onClick = { onChannelClick(channel) }
+                        )
+                    }
                 }
             }
         } else if (isLoadingChannels) {

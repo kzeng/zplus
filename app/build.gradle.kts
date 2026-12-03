@@ -30,8 +30,8 @@ android {
         applicationId = "com.kzeng.zplus"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3004
-        versionName = "3.0.4"
+        versionCode = 3005
+        versionName = "3.0.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
