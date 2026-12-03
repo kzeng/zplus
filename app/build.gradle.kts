@@ -13,6 +13,14 @@ val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
+val signingStoreFilePath = System.getenv("ZPLUS_SIGNING_STORE_FILE")
+    ?: keystoreProperties.getProperty("storeFile")
+val signingStorePassword = System.getenv("ZPLUS_STORE_PASSWORD")
+    ?: keystoreProperties.getProperty("storePassword")
+val signingKeyAlias = System.getenv("ZPLUS_KEY_ALIAS")
+    ?: keystoreProperties.getProperty("keyAlias")
+val signingKeyPassword = System.getenv("ZPLUS_KEY_PASSWORD")
+    ?: keystoreProperties.getProperty("keyPassword")
 
 android {
     namespace = "com.kzeng.zplus"
@@ -22,8 +30,8 @@ android {
         applicationId = "com.kzeng.zplus"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3003
-        versionName = "3.0.3"
+        versionCode = 3004
+        versionName = "3.0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -40,11 +48,13 @@ android {
 
     signingConfigs {
         create("release") {
-            if (keystorePropertiesFile.exists()) {
-                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
-                storePassword = keystoreProperties["storePassword"] as String
-                keyAlias = keystoreProperties["keyAlias"] as String
-                keyPassword = keystoreProperties["keyPassword"] as String
+            if (signingStoreFilePath != null && signingStorePassword != null &&
+                signingKeyAlias != null && signingKeyPassword != null
+            ) {
+                storeFile = rootProject.file(signingStoreFilePath)
+                storePassword = signingStorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
             }
         }
     }

@@ -31,8 +31,27 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APKs
+      - name: Build debug APKs with persistent signing key
+        env:
+          ZPLUS_KEYSTORE_BASE64: ${{ secrets.ZPLUS_KEYSTORE_BASE64 }}
+          ZPLUS_STORE_PASSWORD: ${{ secrets.ZPLUS_STORE_PASSWORD }}
+          ZPLUS_KEY_ALIAS: ${{ secrets.ZPLUS_KEY_ALIAS }}
+          ZPLUS_KEY_PASSWORD: ${{ secrets.ZPLUS_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          for name in ZPLUS_KEYSTORE_BASE64 ZPLUS_STORE_PASSWORD ZPLUS_KEY_ALIAS ZPLUS_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing required GitHub Actions secret: $name" >&2
+              exit 1
+            fi
+          done
+
+          keystore="$RUNNER_TEMP/zplus-signing.jks"
+          printf '%s' "$ZPLUS_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          test -s "$keystore"
+          chmod 600 "$keystore"
+          export ZPLUS_SIGNING_STORE_FILE="$keystore"
+
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleDebug
 
